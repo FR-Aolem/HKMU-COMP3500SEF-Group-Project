@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voting System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --accent-color: #ff6b6b;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark-color);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .login-wrapper {
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        
+        .login-title {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .login-title h1 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            line-height: 1.2;
+        }
+        
+        .login-container {
+            background-color: white;
+            padding: 40px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            width: 100%;
+        }
+        
+
+        
+        .success-message {
+            color: var(--success-color);
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        #poll-end-date {
+            max-width: 300px;
+        }
+        
+        input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+        }
+        
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn i {
+            margin-right: 8px;
+        }
+        
+        .btn:hover {
+            background-color: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background-color: var(--success-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #ff5252;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: var(--dark-color);
+        }
+        
+        .btn-warning:hover {
+            background-color: #e0a800;
+        }
+        
+        .btn-small {
+            padding: 6px 10px;
+            font-size: 0.85rem;
+        }
+        
+        .error-message {
+            color: var(--accent-color);
+            margin-top: 10px;
+            font-size: 0.9rem;
+            display: none;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+            display: none;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 20px 0;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            position: relative;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .user-info {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        .tabs {
+            display: flex;
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            margin-bottom: 30px;
+            box-shadow: var(--box-shadow);
+        }
+        
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+        }
+        
+        .tab.active {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .tab:hover:not(.active) {
+            background-color: rgba(74, 111, 165, 0.1);
+        }
+        
+        .content {
+            display: none;
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 30px;
+        }
+        
+        .content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .option-group {
+            display: flex;
+            margin-bottom: 5px;
+            align-items: center;
+        }
+        
+        .option-group input {
+            flex: 1;
+            margin-right: 5px;
+            padding: 8px;
+            max-width: 300px;
+        }
+        
+        textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+        
+        textarea:focus, select:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(74, 111, 165, 0.2);
+        }
+        
+        .poll-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+        }
+        
+        .poll-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+            transition: var(--transition);
+            position: relative;
+        }
+        
+        .poll-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .poll-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px;
+            position: relative;
+        }
+        
+        .poll-title {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+            padding-right: 60px;
+        }
+        
+        .poll-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .poll-body {
+            padding: 15px;
+        }
+        
+        .poll-options {
+            margin-bottom: 10px;
+        }
+        
+        .poll-option {
+            margin-bottom: 10px;
+            padding: 10px;
+            border: 1px solid #eee;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .poll-option:hover {
+            background-color: rgba(74, 111, 165, 0.05);
+        }
+        
+        .poll-option.selected {
+            background-color: rgba(74, 111, 165, 0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .poll-results {
+            margin-top: 15px;
+        }
+        
+        .result-item {
+            margin-bottom: 10px;
+        }
+        
+        .result-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+        
+        .result-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+            grid-column: 1 / -1;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+        
+        .delete-btn, .end-btn {
+            position: absolute;
+            top: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .end-btn {
+            right: 55px;
+        }
+        
+        .delete-btn {
+            right: 15px;
+        }
+        
+        .delete-btn:hover, .end-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+        
+        .vote-count {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 2px 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .poll-list {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .user-info {
+                position: static;
+                justify-content: center;
+                margin-top: 15px;
+            }
+        }
+        
+        #private-link-container input {
+            background-color: #f8f9fa;
+            cursor: default;
+        }
+        #copy-link-btn {
+            background-color: var(--secondary-color);
+        }
+        #copy-link-btn:hover {
+            background-color: var(--primary-color);
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Interface -->
+    <div class="login-wrapper" id="login-wrapper">
+        <div class="login-title">
+            <h1>Voting System</h1>
+        </div>
+        <div class="login-container" id="login-container">
+
+            <form class="login-form" id="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="btn">Login</button>
+                <button type="button" id="show-register-btn" class="btn btn-secondary" style="margin-top: 10px; background-color: var(--secondary-color);">Register</button>
+                <div class="error-message" id="login-error">Incorrect username or password!</div>
+            </form>
+            
+            <div id="register-form-container" style="display: none; margin-top: 20px;">
+                <h3>Create New Account</h3>
+                <form class="register-form" id="register-form">
+                    <div class="form-group">
+                        <label for="reg-username">Username</label>
+                        <input type="text" id="reg-username" placeholder="Choose a username" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <input type="password" id="reg-password" placeholder="Choose a password" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-confirm-password">Confirm Password</label>
+                        <input type="password" id="reg-confirm-password" placeholder="Confirm your password" required>
+                    </div>
+                    <button type="submit" class="btn btn-success">Register</button>
+                    <button type="button" id="back-to-login-btn" class="btn btn-secondary" style="margin-top: 10px; background-color: #6c757d;">Back to Login</button>
+                    <div class="error-message" id="register-error"></div>
+                    <div class="success-message" id="register-success" style="color: var(--success-color); margin-top: 10px; font-size: 0.9rem; display: none;"></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voting System Main Interface -->
+    <div class="container" id="main-container">
+        <header>
+            <h1>Voting System</h1>
+            <p class="subtitle">Create, participate and manage your polls</p>
+            <div class="user-info">
+                <span>Welcome, <strong id="current-user">student</strong></span>
+                <button class="logout-btn" id="logout-btn">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="create">
+                <i class="fas fa-plus-circle"></i>Create Poll
+            </div>
+            <div class="tab" data-tab="active">
+                <i class="fas fa-vote-yea"></i>Active Polls
+            </div>
+            <div class="tab" data-tab="completed">
+                <i class="fas fa-check-circle"></i>Completed Polls
+            </div>
+        </div>
+        
+        <div class="content active" id="create-tab">
+            <h2>Create New Poll</h2>
+            <form id="poll-form">
+                <div class="form-group">
+                    <label for="poll-title">Poll Title</label>
+                    <input type="text" id="poll-title" placeholder="Enter poll title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="poll-description">Poll Description (Optional)</label>
+                    <textarea id="poll-description" placeholder="Enter poll description" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="poll-privacy">Poll Privacy</label>
+                    <select id="poll-privacy" required>
+                        <option value="public">Public (Visible to all users)</option>
+                        <option value="private">Private (Access via shareable link only)</option>
+                    </select>
+                </div>
+
+                <div class="form-group" id="private-link-container" style="display: none; margin-top: 15px;">
+                    <label>Private Shareable Link</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="private-link" readonly placeholder="Generating link..." style="flex: 1;">
+                        <button type="button" id="copy-link-btn" class="btn btn-small">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                    <p style="font-size: 0.8rem; color: #6c757d; margin-top: 5px;">
+                        Share this link with voters. Only users with the link can access the poll.
+                    </p>
+                </div>
+                
+                <div class="form-group">
+                    <label for="poll-end-date">End Time</label>
+                    <input type="datetime-local" id="poll-end-date" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Poll Options</label>
+                    <div id="poll-options">
+                        <div class="option-group">
+                            <input type="text" placeholder="Option 1" required>
+                            <button type="button" class="btn btn-danger btn-small remove-option">
+                                <i class="fas fa-trash"></i>Remove
+                            </button>
+                        </div>
+                        <div class="option-group">
+                            <input type="text" placeholder="Option 2" required>
+                            <button type="button" class="btn btn-danger btn-small remove-option">
+                                <i class="fas fa-trash"></i>Remove
+                            </button>
+                        </div>
+                    </div>
+                    <button type="button" id="add-option" class="btn btn-small">
+                        <i class="fas fa-plus"></i>Add Option
+                    </button>
+                </div>
+                
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i>Create Poll
+                </button>
+            </form>
+        </div>
+        
+        <div class="content" id="active-tab">
+            <h2>Active Polls</h2>
+            <div class="poll-list" id="active-polls">
+                <!-- Dynamically generated poll cards -->
+                <div class="empty-state">
+                    <i class="fas fa-poll"></i>
+                    <p>No active polls</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="content" id="completed-tab">
+            <h2>Completed Polls</h2>
+            <div class="poll-list" id="completed-polls">
+                <!-- Dynamically generated poll cards -->
+                <div class="empty-state">
+                    <i class="fas fa-check"></i>
+                    <p>No completed polls</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="delete-modal">
+        <div class="modal-content">
+            <h3>Confirm Deletion</h3>
+            <p>Are you sure you want to delete this poll? This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-warning" id="cancel-delete">Cancel</button>
+                <button class="btn btn-danger" id="confirm-delete">Confirm Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Early End Confirmation Modal -->
+    <div class="modal" id="end-modal">
+        <div class="modal-content">
+            <h3>End Poll Early</h3>
+            <p>Are you sure you want to end this poll early? This action cannot be undone.</p>
+            <div class="modal-buttons">
+                <button class="btn btn-warning" id="cancel-end">Cancel</button>
+                <button class="btn btn-danger" id="confirm-end">Confirm End</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Store poll data and user accounts
+        let polls = JSON.parse(localStorage.getItem('polls')) || [];
+        let users = JSON.parse(localStorage.getItem('users')) || {
+            'student': {
+                password: '666',
+                createdAt: new Date().toISOString()
+            }
+        };
+        let pollToDelete = null;
+        let pollToEnd = null;
+        
+        // DOM elements
+        const loginWrapper = document.getElementById('login-wrapper');
+        const loginContainer = document.getElementById('login-container');
+        const mainContainer = document.getElementById('main-container');
+        const loginForm = document.getElementById('login-form');
+        const errorMessage = document.getElementById('error-message');
+        const logoutBtn = document.getElementById('logout-btn');
+        const currentUser = document.getElementById('current-user');
+        
+        const tabs = document.querySelectorAll('.tab');
+        const contents = document.querySelectorAll('.content');
+        const pollForm = document.getElementById('poll-form');
+        const pollOptions = document.getElementById('poll-options');
+        const addOptionBtn = document.getElementById('add-option');
+        const activePollsContainer = document.getElementById('active-polls');
+        const completedPollsContainer = document.getElementById('completed-polls');
+        const deleteModal = document.getElementById('delete-modal');
+        const cancelDeleteBtn = document.getElementById('cancel-delete');
+        const confirmDeleteBtn = document.getElementById('confirm-delete');
+        const endModal = document.getElementById('end-modal');
+        const cancelEndBtn = document.getElementById('cancel-end');
+        const confirmEndBtn = document.getElementById('confirm-end');
+
+        const pollPrivacy = document.getElementById('poll-privacy');
+        const privateLinkContainer = document.getElementById('private-link-container');
+        const privateLinkInput = document.getElementById('private-link');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        
+        // Register form toggle
+        document.getElementById('show-register-btn').addEventListener('click', function() {
+            document.getElementById('login-form').style.display = 'none';
+            document.getElementById('register-form-container').style.display = 'block';
+            
+            // Hide error messages
+            document.getElementById('login-error').style.display = 'none';
+            document.getElementById('register-error').style.display = 'none';
+            document.getElementById('register-success').style.display = 'none';
+        });
+        
+        // Back to login button
+        document.getElementById('back-to-login-btn').addEventListener('click', function() {
+            document.getElementById('register-form-container').style.display = 'none';
+            document.getElementById('login-form').style.display = 'block';
+            
+            // Hide error messages
+            document.getElementById('login-error').style.display = 'none';
+            document.getElementById('register-error').style.display = 'none';
+            document.getElementById('register-success').style.display = 'none';
+        });
+        
+        // Login functionality
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const loginError = document.getElementById('login-error');
+            
+            // Check if user exists and password is correct
+            if (users[username] && users[username].password === password) {
+                // Login successful
+                loginWrapper.style.display = 'none';
+                mainContainer.style.display = 'block';
+                currentUser.textContent = username;
+                
+                // Render polls after login
+                renderPolls();
+            } else {
+                // Login failed
+                loginError.textContent = 'Incorrect username or password!';
+                loginError.style.display = 'block';
+            }
+        });
+        
+        // Register functionality
+        const registerForm = document.getElementById('register-form');
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            const confirmPassword = document.getElementById('reg-confirm-password').value;
+            const registerError = document.getElementById('register-error');
+            const registerSuccess = document.getElementById('register-success');
+            
+            // Reset messages
+            registerError.style.display = 'none';
+            registerSuccess.style.display = 'none';
+            
+            // Validate input
+            if (username.length < 3) {
+                registerError.textContent = 'Username must be at least 3 characters long.';
+                registerError.style.display = 'block';
+                return;
+            }
+            
+            if (password.length < 4) {
+                registerError.textContent = 'Password must be at least 4 characters long.';
+                registerError.style.display = 'block';
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                registerError.textContent = 'Passwords do not match.';
+                registerError.style.display = 'block';
+                return;
+            }
+            
+            // Check if username already exists
+            if (users[username]) {
+                registerError.textContent = 'Username already taken. Please choose another.';
+                registerError.style.display = 'block';
+                return;
+            }
+            
+            // Register new user
+            users[username] = {
+                password: password,
+                createdAt: new Date().toISOString()
+            };
+            
+            // Save users to localStorage
+            localStorage.setItem('users', JSON.stringify(users));
+            
+            // Show success message
+            registerSuccess.textContent = 'Account created successfully! You can now login.';
+            registerSuccess.style.display = 'block';
+            
+            // Reset form
+            registerForm.reset();
+            
+            // Switch back to login form after 2 seconds
+            setTimeout(() => {
+                document.getElementById('register-form-container').style.display = 'none';
+                document.getElementById('login-form').style.display = 'block';
+            }, 2000);
+        });
+        
+        // Logout functionality
+        logoutBtn.addEventListener('click', function() {
+            loginWrapper.style.display = 'block';
+            mainContainer.style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            errorMessage.style.display = 'none';
+        });
+        
+        // Tab switching functionality
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Update active tab
+                tabs.forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Update active content
+                contents.forEach(content => {
+                    content.classList.remove('active');
+                    if (content.id === `${tabId}-tab`) {
+                        content.classList.add('active');
+                    }
+                });
+                
+                // Refresh poll list
+                if (tabId === 'active' || tabId === 'completed') {
+                    renderPolls();
+                }
+            });
+        });
+        
+        // Add option functionality
+        addOptionBtn.addEventListener('click', () => {
+            const optionCount = pollOptions.children.length + 1;
+            const optionGroup = document.createElement('div');
+            optionGroup.className = 'option-group';
+            optionGroup.innerHTML = `
+                <input type="text" placeholder="Option ${optionCount}" required>
+                <button type="button" class="btn btn-danger btn-small remove-option">
+                    <i class="fas fa-trash"></i>Remove
+                </button>
+            `;
+            pollOptions.appendChild(optionGroup);
+            
+            // Add remove option functionality
+            optionGroup.querySelector('.remove-option').addEventListener('click', () => {
+                if (pollOptions.children.length > 2) {
+                    optionGroup.remove();
+                } else {
+                    alert('A poll needs at least two options!');
+                }
+            });
+        });
+        
+        // Initialize remove option buttons
+        document.querySelectorAll('.remove-option').forEach(button => {
+            button.addEventListener('click', function() {
+                if (pollOptions.children.length > 2) {
+                    this.parentElement.remove();
+                } else {
+                    alert('A poll needs at least two options!');
+                }
+            });
+        });
+        
+        // Create poll form submission
+        pollForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const title = document.getElementById('poll-title').value;
+            const description = document.getElementById('poll-description').value;
+            const endDate = new Date(document.getElementById('poll-end-date').value);
+            
+            // Get options
+            const options = [];
+            document.querySelectorAll('#poll-options input').forEach(input => {
+                if (input.value.trim()) {
+                    options.push({
+                        text: input.value.trim(),
+                        votes: 0
+                    });
+                }
+            });
+            
+            // Create poll object
+            const pollId = Date.now().toString();
+            const poll = {
+                id: pollId,
+                title,
+                description,
+                endDate: endDate.getTime(),
+                created: Date.now(),
+                options,
+                votedBy: [], // Array to track who has voted
+                endedEarly: false,
+                privacy: pollPrivacy.value, // "public" or "private"
+                shareLink: pollPrivacy.value === 'private' 
+                    ? `${window.location.origin}${window.location.pathname}?pollId=${pollId}` // Unique link for private polls
+                    : null,
+                creator: currentUser.textContent // Add creator information
+            };
+            
+            // Save poll
+            polls.push(poll);
+            localStorage.setItem('polls', JSON.stringify(polls));
+
+            if (poll.privacy === 'private') {
+                privateLinkInput.value = poll.shareLink; // Show final link
+            }
+            alert(poll.privacy === 'private' 
+                ? 'Private poll created! Copy the link to share.' 
+                : 'Public poll created successfully!'
+            );
+            
+            // Reset form
+            this.reset();
+            
+            // Reset options
+            pollOptions.innerHTML = '';
+            for (let i = 0; i < 2; i++) {
+                const optionGroup = document.createElement('div');
+                optionGroup.className = 'option-group';
+                optionGroup.innerHTML = `
+                    <input type="text" placeholder="Option ${i+1}" required>
+                    <button type="button" class="btn btn-danger btn-small remove-option">
+                        <i class="fas fa-trash"></i>Remove
+                    </button>
+                `;
+                pollOptions.appendChild(optionGroup);
+                
+                // Rebind remove event
+                optionGroup.querySelector('.remove-option').addEventListener('click', function() {
+                    if (pollOptions.children.length > 2) {
+                        this.parentElement.remove();
+                    } else {
+                        alert('A poll needs at least two options!');
+                    }
+                });
+            }
+            
+            // Switch to active polls tab
+            tabs[1].click();
+        });
+
+        // Toggle private link field based on privacy selection
+        pollPrivacy.addEventListener('change', () => {
+            if (pollPrivacy.value === 'private') {
+                privateLinkContainer.style.display = 'block';
+                // Generate temporary link (will be updated on poll creation)
+                const tempId = `temp-${Date.now()}`;
+                privateLinkInput.value = `${window.location.origin}${window.location.pathname}?pollId=${tempId}`;
+            } else {
+                privateLinkContainer.style.display = 'none';
+                privateLinkInput.value = '';
+            }
+        });
+
+        // Copy link to clipboard
+        copyLinkBtn.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(privateLinkInput.value);
+                alert('Link copied to clipboard!');
+            } catch (err) {
+                console.error('Failed to copy link:', err);
+                alert('Failed to copy link. Please copy manually.');
+            }
+        });
+        
+        // Render poll list
+        function renderPolls() {
+            const now = Date.now();
+            const username = currentUser.textContent;
+            
+            // For active polls, show both public polls and private polls created by the current user
+            const activePolls = polls.filter(poll => 
+                poll.endDate > now && 
+                !poll.endedEarly && 
+                (poll.privacy === 'public' || poll.creator === username)
+            );
+            
+            // For completed polls, show both public polls and private polls created by the current user
+            const completedPolls = polls.filter(poll => 
+                (poll.endDate <= now || poll.endedEarly) && 
+                (poll.privacy === 'public' || poll.creator === username)
+            );
+            
+            // Render active polls
+            if (activePolls.length > 0) {
+                activePollsContainer.innerHTML = '';
+                activePolls.forEach(poll => {
+                    activePollsContainer.appendChild(createPollCard(poll, false));
+                });
+            } else {
+                activePollsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-poll"></i>
+                        <p>No active polls</p>
+                    </div>
+                `;
+            }
+            
+            // Render completed polls
+            if (completedPolls.length > 0) {
+                completedPollsContainer.innerHTML = '';
+                completedPolls.forEach(poll => {
+                    completedPollsContainer.appendChild(createPollCard(poll, true));
+                });
+            } else {
+                completedPollsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-check"></i>
+                        <p>No completed polls</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // Create poll card
+        function createPollCard(poll, isCompleted) {
+            const card = document.createElement('div');
+            card.className = 'poll-card';
+            
+            const endDate = new Date(poll.endDate);
+            const timeLeft = isCompleted ? 
+                (poll.endedEarly ? 'Ended Early' : 'Completed') : 
+                formatTimeLeft(poll.endDate - Date.now());
+            
+            // Add privacy indicator
+            const privacyIndicator = poll.privacy === 'private' ? 
+                '<span class="vote-count" style="margin-right: 5px;">🔒 Private</span>' : '';
+            
+            card.innerHTML = `
+                <div class="poll-header">
+                    <div class="poll-title">${poll.title}</div>
+                    <div class="poll-info">${privacyIndicator}End Time: ${endDate.toLocaleString()} | ${timeLeft}</div>
+                    ${!isCompleted ? `
+                        <button class="end-btn" data-id="${poll.id}">
+                            <i class="fas fa-stop-circle"></i>
+                        </button>
+                    ` : ''}
+                    <button class="delete-btn" data-id="${poll.id}">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+                <div class="poll-body">
+                    ${poll.description ? `<p>${poll.description}</p>` : ''}
+                    <div class="poll-options">
+                        ${isCompleted ? 
+                            createResultsHTML(poll) : 
+                            createOptionsHTML(poll)
+                        }
+                    </div>
+                    ${!isCompleted && !poll.votedBy.includes(currentUser.textContent) ? 
+                        `<button class="btn btn-success vote-btn" data-id="${poll.id}">Submit Vote</button>` : 
+                        ''
+                    }
+                    ${poll.privacy === 'private' && poll.creator === currentUser.textContent ? `
+                        <div class="private-link-section" style="margin: 10px 0; padding: 10px; background-color: #f8f9fa; border-radius: ${window.getComputedStyle(document.documentElement).getPropertyValue('--border-radius')};">
+                            <div style="font-weight: 600; margin-bottom: 5px;">Private Share Link:</div>
+                            <div style="display: flex; gap: 5px; align-items: center;">
+                                <input type="text" value="${poll.shareLink}" readonly style="flex: 1; max-width: 300px; padding: 6px; font-size: 0.9rem; background-color: #fff;" class="private-poll-link">
+                                <button type="button" class="btn btn-small copy-private-link" style="background-color: var(--secondary-color);">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            <div style="font-size: 0.8rem; color: #6c757d; margin-top: 5px;">Share this link with voters to allow them access to this private poll.</div>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            // If not completed poll, add voting functionality
+            if (!isCompleted && !poll.votedBy.includes(currentUser.textContent)) {
+                const voteBtn = card.querySelector('.vote-btn');
+                voteBtn.addEventListener('click', function() {
+                    const selectedOption = card.querySelector('.poll-option.selected');
+                    if (selectedOption) {
+                        const optionIndex = parseInt(selectedOption.getAttribute('data-index'));
+                        vote(poll.id, optionIndex);
+                        renderPolls();
+                    } else {
+                        alert('Please select an option!');
+                    }
+                });
+                
+                // Add option selection functionality
+                card.querySelectorAll('.poll-option').forEach(option => {
+                    option.addEventListener('click', function() {
+                        card.querySelectorAll('.poll-option').forEach(opt => {
+                            opt.classList.remove('selected');
+                        });
+                        this.classList.add('selected');
+                    });
+                });
+            }
+            
+            // Add delete button functionality
+            card.querySelector('.delete-btn').addEventListener('click', function() {
+                pollToDelete = poll.id;
+                deleteModal.style.display = 'flex';
+            });
+            
+            // Add copy private link functionality if it exists
+            const copyPrivateLinkBtn = card.querySelector('.copy-private-link');
+            if (copyPrivateLinkBtn) {
+                copyPrivateLinkBtn.addEventListener('click', async function() {
+                    const linkInput = card.querySelector('.private-poll-link');
+                    try {
+                        await navigator.clipboard.writeText(linkInput.value);
+                        alert('Link copied to clipboard!');
+                    } catch (err) {
+                        console.error('Failed to copy link:', err);
+                        alert('Failed to copy link. Please copy manually.');
+                    }
+                });
+            }
+            
+            // If not completed poll, add early end button functionality
+            if (!isCompleted) {
+                card.querySelector('.end-btn').addEventListener('click', function() {
+                    pollToEnd = poll.id;
+                    endModal.style.display = 'flex';
+                });
+            }
+            
+            return card;
+        }
+        
+        // Create options HTML
+        function createOptionsHTML(poll) {
+            let html = '';
+            poll.options.forEach((option, index) => {
+                html += `
+                    <div class="poll-option" data-index="${index}">
+                        <span>${option.text}</span>
+                        <span class="vote-count">${option.votes} votes</span>
+                    </div>
+                `;
+            });
+            return html;
+        }
+        
+        // Create results HTML
+        function createResultsHTML(poll) {
+            const totalVotes = poll.options.reduce((sum, option) => sum + option.votes, 0);
+            let html = '<div class="poll-results">';
+            
+            poll.options.forEach(option => {
+                const percentage = totalVotes > 0 ? (option.votes / totalVotes * 100).toFixed(1) : 0;
+                html += `
+                    <div class="result-item">
+                        <div>${option.text}</div>
+                        <div>${option.votes} votes (${percentage}%)</div>
+                        <div class="result-bar">
+                            <div class="result-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `<p class="total-votes">Total Votes: ${totalVotes}</p></div>`;
+            return html;
+        }
+        
+        // Voting functionality
+        function vote(pollId, optionIndex) {
+            const poll = polls.find(p => p.id === pollId);
+            const currentUsername = currentUser.textContent;
+            
+            if (poll && !poll.votedBy.includes(currentUsername)) {
+                poll.options[optionIndex].votes++;
+                poll.votedBy.push(currentUsername);
+                localStorage.setItem('polls', JSON.stringify(polls));
+                return true;
+            }
+            return false;
+        }
+        
+        // Delete poll functionality
+        function deletePoll(pollId) {
+            polls = polls.filter(p => p.id !== pollId);
+            localStorage.setItem('polls', JSON.stringify(polls));
+            renderPolls();
+        }
+        
+        // End poll early functionality
+        function endPollEarly(pollId) {
+            const poll = polls.find(p => p.id === pollId);
+            if (poll) {
+                poll.endedEarly = true;
+                localStorage.setItem('polls', JSON.stringify(polls));
+                renderPolls();
+            }
+        }
+        
+        // Format time left
+        function formatTimeLeft(ms) {
+            if (ms <= 0) return 'Completed';
+            
+            const days = Math.floor(ms / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((ms % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+            
+            if (days > 0) return `${days} days ${hours} hours`;
+            if (hours > 0) return `${hours} hours ${minutes} minutes`;
+            return `${minutes} minutes`;
+        }
+        
+        // Modal event handling
+        cancelDeleteBtn.addEventListener('click', () => {
+            deleteModal.style.display = 'none';
+            pollToDelete = null;
+        });
+        
+        confirmDeleteBtn.addEventListener('click', () => {
+            if (pollToDelete) {
+                deletePoll(pollToDelete);
+                deleteModal.style.display = 'none';
+                pollToDelete = null;
+            }
+        });
+        
+        cancelEndBtn.addEventListener('click', () => {
+            endModal.style.display = 'none';
+            pollToEnd = null;
+        });
+        
+        confirmEndBtn.addEventListener('click', () => {
+            if (pollToEnd) {
+                endPollEarly(pollToEnd);
+                endModal.style.display = 'none';
+                pollToEnd = null;
+            }
+        });
+        
+        // Click outside modal to close
+        window.addEventListener('click', (e) => {
+            if (e.target === deleteModal) {
+                deleteModal.style.display = 'none';
+                pollToDelete = null;
+            }
+            if (e.target === endModal) {
+                endModal.style.display = 'none';
+                pollToEnd = null;
+            }
+        });
+        
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Default to showing login interface
+            loginWrapper.style.display = 'block';
+            mainContainer.style.display = 'none';
+            
+            // Check if URL has a pollId parameter (private poll access)
+            const urlParams = new URLSearchParams(window.location.search);
+            const targetPollId = urlParams.get('pollId');
+            
+            if (targetPollId) {
+                const privatePoll = polls.find(poll => poll.id === targetPollId);
+                
+                if (privatePoll) {
+                    // For private poll access, show the poll directly
+                    loginWrapper.style.display = 'none';
+                    mainContainer.style.display = 'block';
+                    
+                    // Set user as guest voter
+                    currentUser.textContent = 'Guest Voter';
+                    
+                    // Clear existing content and show only this poll
+                    activePollsContainer.innerHTML = '';
+                    
+                    // Add the private poll to the active polls container
+                    const isCompleted = privatePoll.endDate <= Date.now() || privatePoll.endedEarly;
+                    activePollsContainer.appendChild(createPollCard(privatePoll, isCompleted));
+                    
+                    // Activate the active polls tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    contents.forEach(c => c.classList.remove('active'));
+                    tabs[1].classList.add('active');
+                    document.getElementById('active-tab').classList.add('active');
+                } else {
+                    // If private poll not found, show login screen with error message
+                    alert('Private poll not found or link is invalid.');
+                }
+            }
+        });
+    </script>
+</body>
+</html>
